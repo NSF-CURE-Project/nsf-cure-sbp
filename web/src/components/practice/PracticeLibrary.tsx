@@ -10,7 +10,7 @@ import {
   readLocalPracticeProgress,
   type PracticeProgressStatus,
 } from "@/lib/practice/localProgress";
-import { practicePath } from "@/lib/practice/slugs";
+import { newPracticeVariant, practicePath } from "@/lib/practice/slugs";
 import { cn } from "@/lib/utils";
 
 const PAYLOAD_URL = getPayloadBaseUrl();
@@ -44,6 +44,24 @@ export function PracticeLibrary({ problems }: PracticeLibraryProps) {
   const [signedIn, setSignedIn] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const [progress, setProgress] = useState<Record<string, ProblemProgress>>({});
+  const [generatedSeeds, setGeneratedSeeds] = useState<Record<string, string>>({});
+
+  // Fresh variant seeds for problems without saved progress, generated
+  // after mount so SSR HTML matches hydration. Links built before this
+  // runs simply omit ?variant= and hit the server redirect fallback.
+  useEffect(() => {
+    setGeneratedSeeds((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const problem of problems) {
+        if (!next[problem.id]) {
+          next[problem.id] = newPracticeVariant();
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [problems]);
 
   useEffect(() => {
     const local = readLocalPracticeProgress();
@@ -210,10 +228,9 @@ export function PracticeLibrary({ problems }: PracticeLibraryProps) {
                     const entry = progress[problem.id];
                     const status: PracticeProgressStatus =
                       entry?.status ?? "not-started";
-                    const href = practicePath(
-                      problem.id,
-                      entry?.seed ? { variant: entry.seed } : undefined
-                    );
+                    const href = practicePath(problem.id, {
+                      variant: entry?.seed ?? generatedSeeds[problem.id],
+                    });
                     return (
                       <li key={problem.id}>
                         <Link

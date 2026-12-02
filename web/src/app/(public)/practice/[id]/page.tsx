@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
+import nextDynamic from "next/dynamic";
 import { notFound, redirect } from "next/navigation";
 import { Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,11 @@ import { gradePractice } from "./actions";
 import { PracticeForm } from "./PracticeForm";
 import { SimulationFrame } from "./SimulationFrame";
 import { PracticeOpened } from "./PracticeOpened";
-import { NativeSimulation } from "./NativeSimulation";
+// Code-split: numeric problems never render this, so they shouldn't
+// download the beam-workspace simulation code (37 KB + 27 KB styles).
+const NativeSimulation = nextDynamic(() =>
+  import("./NativeSimulation").then((m) => m.NativeSimulation)
+);
 import { PracticeFocusMode } from "./PracticeFocusMode";
 import { PracticeLessonNav } from "./PracticeLessonNav";
 import { splitPracticeTitle } from "./practiceTitle";

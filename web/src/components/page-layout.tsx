@@ -20,7 +20,7 @@ import type { PageLayoutBlock } from "@/lib/payloadSdk/types";
 import { getPayloadBaseUrl } from "@/lib/payloadSdk/payloadUrl";
 import { extractLessonSections } from "@/lib/lessons/toc";
 import practiceTitles from "@/lib/practice/titles.generated.json";
-import { practicePath } from "@/lib/practice/slugs";
+import { newPracticeVariant, practicePath } from "@/lib/practice/slugs";
 import { LessonPracticeCard } from "@/components/lessons/LessonPracticeCard";
 import {
   CalloutBlockView,
@@ -358,6 +358,27 @@ export function PageLayout({
   const pathname = usePathname();
   const hasPractice = Boolean(lessonId && blocks?.some((block) => block.blockType === "practiceProblem"));
   const [practiceProgress, setPracticeProgress] = useState<{ lessonId: string; statuses: Record<string, number> }>();
+  const [practiceSeeds, setPracticeSeeds] = useState<Record<string, string>>({});
+
+  // Fresh variant seeds per practice block, generated after mount so
+  // SSR HTML matches hydration. Links built before this runs omit
+  // ?variant= and hit the server redirect fallback on the problem page.
+  useEffect(() => {
+    if (!hasPractice) return;
+    setPracticeSeeds((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const block of blocks ?? []) {
+        if (block.blockType !== "practiceProblem") continue;
+        const key = `${block.assignmentKey}:${block.problemId}`;
+        if (!next[key]) {
+          next[key] = newPracticeVariant();
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [blocks, hasPractice]);
   useEffect(() => {
     if (!hasPractice || !lessonId) return;
     const controller = new AbortController();
@@ -596,6 +617,8 @@ export function PageLayout({
             lesson: lessonId,
             assignment: block.assignmentKey,
           });
+          const seed = practiceSeeds[`${block.assignmentKey}:${block.problemId}`];
+          if (seed) query.set("variant", seed);
           if (pathname?.startsWith("/classes/")) query.set("from", pathname);
           const title =
             (practiceTitles as Record<string, string | undefined>)[
@@ -660,9 +683,11 @@ export function PageLayout({
                             </p>
                           )}
                         </div>
-                        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                          {item.type ?? "link"}
-                        </span>
+                        {item.type && item.type !== "link" ? (
+                          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                            {item.type}
+                          </span>
+                        ) : null}
                       </div>
                       {item.url?.startsWith("/") ? (
                         <Link

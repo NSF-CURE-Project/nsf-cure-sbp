@@ -15,11 +15,17 @@ export type SplitPracticePrompt = {
 const IMG_RE = /<img\b[^>]*>/i;
 const UNIT_RE = /\bin\s*\(([^)]+)\)\s*=?\s*$/i;
 const TRAILING_EQ_RE = /\s*=\s*$/;
+const TRAILING_UNIT_RE = /\s+in\s*\([^)]*\)\s*=\s*$/i;
 
-/** Pull a display title + trailing unit from catalog labels like
- *  "The magnitude of the resultant force in (N) = ". */
-export function parseFieldLabel(labelHtml: string): { title: string; unit: string | null } {
-  const plain = labelHtml
+/** KaTeX embeds the raw TeX source in <annotation> for MathML/screen
+ *  readers. Stripping tags naively keeps that source as visible text
+ *  (e.g. "\mathbf{F_u}"), so drop annotation elements before deriving
+ *  the plain-text form used for unit detection. */
+const stripAnnotation = (html: string) =>
+  html.replace(/<annotation\b[^>]*>[\s\S]*?<\/annotation>/gi, "");
+
+const toPlainText = (html: string) =>
+  stripAnnotation(html)
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
     .replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) =>
@@ -28,19 +34,35 @@ export function parseFieldLabel(labelHtml: string): { title: string; unit: strin
     .replace(/\s+/g, " ")
     .trim();
 
+/** Pull a display title + trailing unit from catalog labels like
+ *  "The magnitude of the resultant force in (N) = ".
+ *
+ *  `labelHtml` is already KaTeX-rendered (see renderPracticeHtml in
+ *  lib/practice/library.ts), so the returned title keeps that markup
+ *  for display. Only the trailing "in (unit) =" is removed from the
+ *  HTML; the unit itself is detected from the annotation-free plain
+ *  text so raw TeX never leaks into the rendered label. */
+export function parseFieldLabel(labelHtml: string): { title: string; unit: string | null } {
+  const plain = toPlainText(labelHtml);
+
   const unitMatch = plain.match(UNIT_RE);
   if (unitMatch) {
     const unit = unitMatch[1]!.trim();
-    const title = plain
+    const plainTitle = plain
       .slice(0, unitMatch.index)
       .replace(TRAILING_EQ_RE, "")
       .replace(/[,\s]+$/g, "")
       .trim();
-    return { title: title || plain, unit: unit || null };
+    const titleHtml = labelHtml.replace(TRAILING_UNIT_RE, "").trim();
+    return {
+      title: titleHtml || plainTitle || plain,
+      unit: unit || null,
+    };
   }
 
+  const titleHtml = labelHtml.replace(TRAILING_EQ_RE, "").trim();
   return {
-    title: plain.replace(TRAILING_EQ_RE, "").trim() || plain,
+    title: titleHtml || plain.replace(TRAILING_EQ_RE, "").trim() || plain,
     unit: null,
   };
 }
