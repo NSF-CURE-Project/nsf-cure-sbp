@@ -57,6 +57,21 @@ export const resolvePracticeId = (param: string) => {
 
 export const isPracticeHashId = (value: string) => HASH_ID.test(value);
 
+/** Fresh variant seed for a practice link. Generating this at link-build
+ *  time lets the problem page render in one request instead of doing a
+ *  server redirect to add ?variant= on first entry. Callers should
+ *  generate after mount (client components) to avoid hydration mismatch;
+ *  the server redirect remains the fallback for direct URL entry. */
+export const newPracticeVariant = () => {
+  const c = globalThis.crypto;
+  if (c && typeof c.randomUUID === "function") return c.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (ch) => {
+    const r = (Math.random() * 16) | 0;
+    const v = ch === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+};
+
 export const practicePath = (
   idOrSlug: string,
   query?: Record<string, string | undefined> | URLSearchParams,
