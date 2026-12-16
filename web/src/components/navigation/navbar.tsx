@@ -151,8 +151,12 @@ export default function Navbar({
   const [pages, setPages] = useState<NavbarPage[]>(() => readCachedNavbarPages());
   const [authBusy, setAuthBusy] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [navMenuOpen, setNavMenuOpen] = useState(false);
 
   useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setNavMenuOpen(false);
+  }, [pathname]);
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
@@ -346,6 +350,11 @@ export default function Navbar({
   const announcementMessage = announcement?.message.trim() ?? "";
   const announcementHref = announcement?.href?.trim();
   const announcementLinkLabel = announcement?.linkLabel?.trim() || "Learn more";
+
+  const closeNavMenuAfterClick = () => {
+    // Defer so Next.js can start client navigation before the sheet unmounts.
+    window.setTimeout(() => setNavMenuOpen(false), 0);
+  };
 
   const handleNotificationRead = async (notificationId: string) => {
     try {
@@ -713,7 +722,7 @@ export default function Navbar({
         ) : null}
 
         {/* Mobile menu */}
-        <Sheet>
+        <Sheet open={navMenuOpen} onOpenChange={setNavMenuOpen}>
           <SheetTrigger asChild>
             <Button
               type="button"
@@ -767,6 +776,7 @@ export default function Navbar({
                 <Link
                   href="/"
                   className="rounded-md px-3 py-2 transition hover:bg-muted"
+                  onClick={closeNavMenuAfterClick}
                 >
                   Home
                 </Link>
@@ -778,6 +788,7 @@ export default function Navbar({
                       key={page.id}
                       href={href}
                       className="rounded-md px-3 py-2 transition hover:bg-muted"
+                      onClick={closeNavMenuAfterClick}
                     >
                       {page.title}
                     </Link>
@@ -788,24 +799,28 @@ export default function Navbar({
                     <Link
                       href="/profile"
                       className="rounded-md px-3 py-2 transition hover:bg-muted"
+                      onClick={closeNavMenuAfterClick}
                     >
                       My profile
                     </Link>
                     <Link
                       href="/saved-lessons"
                       className="rounded-md px-3 py-2 transition hover:bg-muted"
+                      onClick={closeNavMenuAfterClick}
                     >
                       Saved lessons
                     </Link>
                     <Link
                       href="/settings"
                       className="rounded-md px-3 py-2 transition hover:bg-muted"
+                      onClick={closeNavMenuAfterClick}
                     >
                       Settings
                     </Link>
                     <Link
                       href="/data-transparency"
                       className="rounded-md px-3 py-2 transition hover:bg-muted"
+                      onClick={closeNavMenuAfterClick}
                     >
                       Privacy & data
                     </Link>
@@ -818,7 +833,10 @@ export default function Navbar({
                     </div>
                     <button
                       type="button"
-                      onClick={handleSignOut}
+                      onClick={() => {
+                        setNavMenuOpen(false);
+                        void handleSignOut();
+                      }}
                       disabled={authBusy}
                       className="rounded-md px-3 py-2 text-left text-foreground transition hover:bg-red-500/10 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-60 dark:hover:text-red-300"
                     >
@@ -828,6 +846,7 @@ export default function Navbar({
                 ) : (
                   <LoginLink
                     className="rounded-md px-3 py-2 transition hover:bg-muted"
+                    onClick={closeNavMenuAfterClick}
                   >
                     Sign In
                   </LoginLink>
