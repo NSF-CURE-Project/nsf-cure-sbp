@@ -74,7 +74,7 @@ export function PracticeForm({
         {diagramHtml ? (
           <aside
             aria-label="Problem reference"
-            className="sticky top-[calc(var(--nav-h,4rem)+0.5rem)] rounded-md border border-border/80 bg-background p-3 sm:p-4"
+            className="rounded-md border border-border/80 bg-background p-3 sm:p-4 lg:sticky lg:top-[calc(var(--nav-h,4rem)+0.5rem)]"
           >
             <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
               Given
@@ -178,7 +178,7 @@ export function PracticeForm({
             })}
           </div>
 
-          <div className="sticky bottom-0 z-[1] mt-auto flex flex-wrap items-center gap-2 border-t border-border/80 bg-gradient-to-t from-background via-background to-transparent pt-3 pb-0.5">
+          <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border/80 bg-gradient-to-t from-background via-background to-transparent pt-3 pb-0.5 lg:sticky lg:bottom-0 lg:z-[1]">
             <Button type="submit" disabled={pending} className="rounded-lg">
               {pending ? "Checking…" : "Check answers"}
             </Button>

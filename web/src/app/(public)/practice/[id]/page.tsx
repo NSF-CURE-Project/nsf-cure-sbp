@@ -105,7 +105,7 @@ export default async function PracticeProblemPage({ params, searchParams }: {
           <PracticeLessonNav lessonHref={lessonHref} />
         </div>
         {randomized && !interactive ? (
-          <Button asChild variant="ghost" size="sm" className="h-8 rounded-md px-2 text-xs">
+          <Button asChild variant="ghost" size="sm" className="h-11 rounded-md px-3 text-sm">
             <Link href={variantHref(randomUUID())} prefetch={false}>
               <Shuffle className="size-3.5" aria-hidden /> New variant
             </Link>

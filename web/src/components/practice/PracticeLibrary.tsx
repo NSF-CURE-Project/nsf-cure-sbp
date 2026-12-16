@@ -154,7 +154,7 @@ export function PracticeLibrary({ problems }: PracticeLibraryProps) {
                 devices.
               </p>
             </div>
-            <Button asChild size="sm" variant="outline" className="shrink-0">
+            <Button asChild variant="outline" className="h-11 shrink-0">
               <Link href="/login?next=/practice">
                 <LogIn className="h-3.5 w-3.5" />
                 Sign in
@@ -236,7 +236,7 @@ export function PracticeLibrary({ problems }: PracticeLibraryProps) {
                         <Link
                           href={href}
                           prefetch={false}
-                          className="flex items-start justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/30"
+                          className="flex min-h-11 items-start justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-muted/30"
                         >
                           <span className="min-w-0 text-[15px] font-medium leading-snug text-foreground">
                             {displayTitle(problem.title)}

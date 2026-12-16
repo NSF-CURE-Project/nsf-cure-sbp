@@ -19,9 +19,9 @@ export function PracticeLessonNav({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/practice"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex min-h-11 items-center gap-1.5 -ml-1 px-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="size-3.5" aria-hidden />
+          <ArrowLeft className="size-4" aria-hidden />
           All practice
         </Link>
       </div>

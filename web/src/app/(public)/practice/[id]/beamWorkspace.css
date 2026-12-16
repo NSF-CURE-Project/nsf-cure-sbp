@@ -992,16 +992,40 @@
   .simulation-body.sbp-beam-workspace .sbp-actionbar {
     grid-template-columns: 1fr;
   }
+
+  .simulation-body.sbp-beam-workspace .sbp-icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .simulation-body.sbp-beam-workspace .sbp-step {
+    min-height: 40px;
+    padding: 8px 10px;
+  }
+
+  .simulation-body.sbp-beam-workspace .quiz-header .btn,
+  .simulation-body.sbp-beam-workspace .btn {
+    min-height: 40px;
+  }
+
+  .simulation-body.sbp-beam-workspace .tool-btn {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 @media (max-width: 640px) {
   .simulation-body.sbp-beam-workspace .sbp-steps {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .simulation-body.sbp-beam-workspace .sbp-step {
-    flex: 1 1 auto;
+    flex: unset;
+    min-height: 40px;
     justify-content: center;
+    padding: 8px 10px;
   }
 
   .simulation-body.sbp-beam-workspace .sbp-toolbar-actions {
